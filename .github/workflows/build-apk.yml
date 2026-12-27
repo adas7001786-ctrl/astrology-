@@ -21,6 +21,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
 
       - name: Configure Android SDK & Accept Licenses
         run: |
@@ -83,11 +85,16 @@ jobs:
             fi
           fi
 
-      - name: Make gradlew executable
-        run: chmod +x gradlew
-
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: |
+          if [ -f gradlew ] && [ -f gradle/wrapper/gradle-wrapper.jar ]; then
+            chmod +x gradlew
+            ./gradlew :app:assembleDebug --no-daemon
+          else
+            echo "gradlew not found in repo, using pre-installed Gradle:"
+            gradle --version
+            gradle :app:assembleDebug --no-daemon
+          fi
 
       - name: Upload JyotishVeda APK
         uses: actions/upload-artifact@v4
