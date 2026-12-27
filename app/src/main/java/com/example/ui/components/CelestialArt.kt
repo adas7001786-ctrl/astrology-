@@ -2,15 +2,19 @@ package com.example.ui.components
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -29,6 +33,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -91,6 +97,7 @@ import com.example.ui.theme.MistLavender
 import com.example.ui.theme.ParchmentBg
 import com.example.ui.theme.ParchmentSurface
 import com.example.ui.theme.SoftAura
+import com.example.ui.theme.SubtleIndigoBorder
 import com.example.ui.theme.SunriseAmber
 import kotlin.math.PI
 import kotlin.math.cos
@@ -104,87 +111,75 @@ fun StarfieldBackground(
 ) {
     val stars = remember {
         val rng = Random(108)
-        List(58) {
+        List(44) {
             Triple(
                 rng.nextFloat(),
                 rng.nextFloat(),
-                rng.nextFloat() * 2.1f + 0.7f
+                rng.nextFloat() * 1.9f + 0.65f
             )
         }
     }
-    val infinite = rememberInfiniteTransition(label = "stars")
-    val twinkle by infinite.animateFloat(
-        initialValue = 0.25f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3600, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "twinkle"
-    )
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
+            .background(Color(0xFFFAF8FC))
+            .drawWithCache {
+                val bgBrush = Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFFFFFFFF), // Pure sunlit pearl top
+                        Color(0xFFFFFFFF),
                         Color(0xFFFAF8FD),
-                        Color(0xFFFFFBF3), // Subtle warm ivory center
-                        Color(0xFFF6F4FA)
+                        Color(0xFFFFFCF6),
+                        Color(0xFFF5F3F9)
                     )
                 )
-            )
-    ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            // Soft warm sunrise champagne-gold halo at top-right
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFFFFD88A).copy(alpha = 0.24f), Color(0xFFFFEBC2).copy(alpha = 0.08f), Color.Transparent),
-                    center = Offset(size.width * 0.88f, size.height * 0.10f),
-                    radius = size.width * 0.78f
-                ),
-                center = Offset(size.width * 0.88f, size.height * 0.10f),
-                radius = size.width * 0.78f
-            )
-            // Airy whisper-light aqua celestial mist at mid-left
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF8BE2D6).copy(alpha = 0.16f), Color.Transparent),
-                    center = Offset(size.width * 0.08f, size.height * 0.50f),
-                    radius = size.width * 0.72f
-                ),
-                center = Offset(size.width * 0.08f, size.height * 0.50f),
-                radius = size.width * 0.72f
-            )
-            // Delicate lotus blush glow near bottom-right
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFFFFBDD9).copy(alpha = 0.16f), Color.Transparent),
-                    center = Offset(size.width * 0.85f, size.height * 0.85f),
-                    radius = size.width * 0.65f
-                ),
-                center = Offset(size.width * 0.85f, size.height * 0.85f),
-                radius = size.width * 0.65f
-            )
-            stars.forEachIndexed { idx, (fx, fy, r) ->
-                val phase = if (idx % 2 == 0) twinkle else 1.25f - twinkle
-                val col = when (idx % 4) {
-                    0 -> AntiqueGold
-                    1 -> CelestialTeal
-                    2 -> LotusRose
-                    else -> SaffronFlame
-                }
-                drawCircle(
-                    color = col.copy(alpha = (0.08f + 0.18f * phase).coerceIn(0f, 0.28f)),
-                    radius = (r * 0.85f).dp.toPx(),
-                    center = Offset(fx * size.width, fy * size.height)
+                val goldCenter = Offset(size.width * 0.90f, size.height * 0.08f)
+                val goldRadius = size.width * 0.78f
+                val goldBrush = Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFFFFD88A).copy(alpha = 0.22f),
+                        Color(0xFFFFEBC2).copy(alpha = 0.07f),
+                        Color.Transparent
+                    ),
+                    center = goldCenter,
+                    radius = goldRadius
                 )
-            }
-        }
-        content()
-    }
+                val aquaCenter = Offset(size.width * 0.06f, size.height * 0.48f)
+                val aquaRadius = size.width * 0.70f
+                val aquaBrush = Brush.radialGradient(
+                    colors = listOf(Color(0xFF8BE2D6).copy(alpha = 0.14f), Color.Transparent),
+                    center = aquaCenter,
+                    radius = aquaRadius
+                )
+                val lotusCenter = Offset(size.width * 0.86f, size.height * 0.86f)
+                val lotusRadius = size.width * 0.64f
+                val lotusBrush = Brush.radialGradient(
+                    colors = listOf(Color(0xFFFFBDD9).copy(alpha = 0.14f), Color.Transparent),
+                    center = lotusCenter,
+                    radius = lotusRadius
+                )
+                val starPoints = stars.mapIndexed { idx, (fx, fy, r) ->
+                    val col = when (idx % 4) {
+                        0 -> AntiqueGold
+                        1 -> CelestialTeal
+                        2 -> LotusRose
+                        else -> SaffronFlame
+                    }
+                    val alpha = if (idx % 2 == 0) 0.18f else 0.11f
+                    Triple(Offset(fx * size.width, fy * size.height), (r * 0.8f).dp.toPx(), col.copy(alpha = alpha))
+                }
+                onDrawBehind {
+                    drawRect(bgBrush)
+                    drawCircle(brush = goldBrush, center = goldCenter, radius = goldRadius)
+                    drawCircle(brush = aquaBrush, center = aquaCenter, radius = aquaRadius)
+                    drawCircle(brush = lotusBrush, center = lotusCenter, radius = lotusRadius)
+                    starPoints.forEach { (pt, rad, col) ->
+                        drawCircle(color = col, radius = rad, center = pt)
+                    }
+                }
+            },
+        content = content
+    )
 }
 
 @Composable
@@ -329,18 +324,41 @@ fun MoonPhaseCanvas(
 fun VedicCard(
     modifier: Modifier = Modifier,
     containerColor: Color = Color.White,
-    borderColor: Color = SubtleGoldBorder,
+    borderColor: Color = SubtleIndigoBorder,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (onClick != null && pressed) 0.982f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "vedicCardScale"
+    )
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        shape = RoundedCornerShape(20.dp),
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(
+                        interactionSource = interactionSource,
+                        indication = androidx.compose.material3.ripple(color = AntiqueGold.copy(alpha = 0.25f)),
+                        onClick = onClick
+                    )
+                } else Modifier
+            ),
+        shape = RoundedCornerShape(22.dp),
         color = containerColor,
-        border = BorderStroke(1.dp, borderColor),
-        shadowElevation = 2.dp
+        border = BorderStroke(0.75.dp, borderColor),
+        shadowElevation = if (onClick != null && pressed) 1.dp else 1.5.dp,
+        tonalElevation = 1.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -663,9 +681,26 @@ fun NorthIndianKundaliCanvas(
     val liveAngle = if (isAnimated) orbitDeg else 0f
     val livePulse = if (isAnimated) glowPulse else 0.90f
     val goldArgb = BrightGold.toArgb()
+    val saffronArgb = SaffronFlame.toArgb()
     val creamArgb = StarlightCream.toArgb()
     val retroArgb = DoshaCoral.toArgb()
     val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(5f, 5f), 0f) }
+    val signPaint = remember {
+        android.graphics.Paint().apply {
+            textAlign = android.graphics.Paint.Align.CENTER
+            isAntiAlias = true
+            isFakeBoldText = true
+        }
+    }
+    val planetLabelPaint = remember {
+        android.graphics.Paint().apply {
+            textAlign = android.graphics.Paint.Align.CENTER
+            isAntiAlias = true
+            isFakeBoldText = true
+        }
+    }
+    val diamondPath = remember { Path() }
+    val selPath = remember { Path() }
 
     val currentOnSelectHouse by rememberUpdatedState(onSelectHouse)
     Canvas(
@@ -727,14 +762,13 @@ fun NorthIndianKundaliCanvas(
         // Selected house exact geometric polygon fill (diamond or triangle!)
         if (selectedHouse != null) {
             NORTH_HOUSE_GEOMETRY[selectedHouse]?.let { geo ->
-                val selPath = Path().apply {
-                    geo.polygon.forEachIndexed { idx, pt ->
-                        val px = l + pt.x * iw
-                        val py = t + pt.y * ih
-                        if (idx == 0) moveTo(px, py) else lineTo(px, py)
-                    }
-                    close()
+                selPath.reset()
+                geo.polygon.forEachIndexed { idx, pt ->
+                    val px = l + pt.x * iw
+                    val py = t + pt.y * ih
+                    if (idx == 0) selPath.moveTo(px, py) else selPath.lineTo(px, py)
                 }
+                selPath.close()
                 drawPath(
                     selPath,
                     brush = Brush.radialGradient(
@@ -750,14 +784,13 @@ fun NorthIndianKundaliCanvas(
         }
 
         // Inner diamond subtle royal tint
-        val diamond = Path().apply {
-            moveTo(cx, t)
-            lineTo(r, cy)
-            lineTo(cx, b)
-            lineTo(l, cy)
-            close()
-        }
-        drawPath(diamond, color = AntiqueGold.copy(alpha = 0.07f))
+        diamondPath.reset()
+        diamondPath.moveTo(cx, t)
+        diamondPath.lineTo(r, cy)
+        diamondPath.lineTo(cx, b)
+        diamondPath.lineTo(l, cy)
+        diamondPath.close()
+        drawPath(diamondPath, color = AntiqueGold.copy(alpha = 0.07f))
 
         // Crisp golden North Indian structure lines
         drawRect(
@@ -768,21 +801,11 @@ fun NorthIndianKundaliCanvas(
         )
         drawLine(lineCol, Offset(l, t), Offset(r, b), strokeWidth = 1.4.dp.toPx())
         drawLine(lineCol, Offset(r, t), Offset(l, b), strokeWidth = 1.4.dp.toPx())
-        drawPath(diamond, color = lineCol, style = Stroke(width = 1.8.dp.toPx()))
+        drawPath(diamondPath, color = lineCol, style = Stroke(width = 1.8.dp.toPx()))
 
         // Highlight border around selected house polygon
         if (selectedHouse != null) {
-            NORTH_HOUSE_GEOMETRY[selectedHouse]?.let { geo ->
-                val selPath = Path().apply {
-                    geo.polygon.forEachIndexed { idx, pt ->
-                        val px = l + pt.x * iw
-                        val py = t + pt.y * ih
-                        if (idx == 0) moveTo(px, py) else lineTo(px, py)
-                    }
-                    close()
-                }
-                drawPath(selPath, color = SaffronFlame.copy(alpha = 0.90f), style = Stroke(width = 2.4.dp.toPx()))
-            }
+            drawPath(selPath, color = SaffronFlame.copy(alpha = 0.90f), style = Stroke(width = 2.4.dp.toPx()))
         }
 
         // Decorative sacred golden junction gems at corners & midpoints
@@ -799,20 +822,8 @@ fun NorthIndianKundaliCanvas(
             )
         }
 
-        val signPaint = android.graphics.Paint().apply {
-            color = goldArgb
-            textSize = (iw * 0.036f).coerceAtLeast(10f)
-            textAlign = android.graphics.Paint.Align.CENTER
-            isAntiAlias = true
-            isFakeBoldText = true
-        }
-        val planetLabelPaint = android.graphics.Paint().apply {
-            color = creamArgb
-            textSize = (iw * 0.0255f).coerceAtLeast(8.5f)
-            textAlign = android.graphics.Paint.Align.CENTER
-            isAntiAlias = true
-            isFakeBoldText = true
-        }
+        signPaint.textSize = (iw * 0.036f).coerceAtLeast(10f)
+        planetLabelPaint.textSize = (iw * 0.0255f).coerceAtLeast(8.5f)
 
         for (house in 1..12) {
             val geo = NORTH_HOUSE_GEOMETRY.getValue(house)
@@ -821,7 +832,7 @@ fun NorthIndianKundaliCanvas(
             val sy = t + geo.signPos.y * ih
 
             // Small golden Rashi number near the inner house corner
-            signPaint.color = if (selectedHouse == house) SaffronFlame.toArgb() else goldArgb
+            signPaint.color = if (selectedHouse == house) saffronArgb else goldArgb
             drawContext.canvas.nativeCanvas.drawText(signNum.toString(), sx, sy, signPaint)
 
             val list = housePlanets[house].orEmpty()
@@ -981,6 +992,28 @@ fun SouthIndianKundaliCanvas(
     val livePulse = if (isAnimated) glowPulse else 0.90f
     val creamArgb = StarlightCream.toArgb()
     val retroArgb = DoshaCoral.toArgb()
+    val goldArgb = BrightGold.toArgb()
+    val labelPaint = remember {
+        android.graphics.Paint().apply {
+            textAlign = android.graphics.Paint.Align.LEFT
+            isAntiAlias = true
+            isFakeBoldText = true
+        }
+    }
+    val bodyPaint = remember {
+        android.graphics.Paint().apply {
+            textAlign = android.graphics.Paint.Align.CENTER
+            isAntiAlias = true
+            isFakeBoldText = true
+        }
+    }
+    val centerPaint = remember {
+        android.graphics.Paint().apply {
+            textAlign = android.graphics.Paint.Align.CENTER
+            isAntiAlias = true
+            isFakeBoldText = true
+        }
+    }
     val currentLagna by rememberUpdatedState(lagnaSignIndex)
     val currentOnSelect by rememberUpdatedState(onSelectHouse)
     val signGrid = remember {
@@ -1023,27 +1056,12 @@ fun SouthIndianKundaliCanvas(
         val cellH = h / 4f
         val lineCol = AntiqueGold.copy(alpha = 0.78f)
 
-        val labelPaint = android.graphics.Paint().apply {
-            color = BrightGold.toArgb()
-            textSize = cellW * 0.145f
-            textAlign = android.graphics.Paint.Align.LEFT
-            isAntiAlias = true
-            isFakeBoldText = true
-        }
-        val bodyPaint = android.graphics.Paint().apply {
-            color = creamArgb
-            textSize = cellW * 0.12f
-            textAlign = android.graphics.Paint.Align.CENTER
-            isAntiAlias = true
-            isFakeBoldText = true
-        }
-        val centerPaint = android.graphics.Paint().apply {
-            color = BrightGold.toArgb()
-            textSize = cellW * 0.34f
-            textAlign = android.graphics.Paint.Align.CENTER
-            isAntiAlias = true
-            isFakeBoldText = true
-        }
+        labelPaint.color = goldArgb
+        labelPaint.textSize = cellW * 0.145f
+        labelPaint.textAlign = android.graphics.Paint.Align.LEFT
+        bodyPaint.textSize = cellW * 0.12f
+        centerPaint.color = goldArgb
+        centerPaint.textSize = cellW * 0.34f
 
         signGrid.forEach { (signIdx, rc) ->
             val x = rc.first * cellW
@@ -1173,6 +1191,19 @@ fun AshtakavargaChartCanvas(
     val labelArgb = StarlightCream.toArgb()
     val goldArgb = BrightGold.toArgb()
     val mutedArgb = MistLavender.toArgb()
+    val valPaint = remember {
+        android.graphics.Paint().apply {
+            textAlign = android.graphics.Paint.Align.CENTER
+            isAntiAlias = true
+            isFakeBoldText = true
+        }
+    }
+    val housePaint = remember {
+        android.graphics.Paint().apply {
+            textAlign = android.graphics.Paint.Align.CENTER
+            isAntiAlias = true
+        }
+    }
 
     Canvas(modifier = modifier.fillMaxWidth().height(172.dp)) {
         val topPad = 24.dp.toPx()
@@ -1190,17 +1221,8 @@ fun AshtakavargaChartCanvas(
             strokeWidth = 1.dp.toPx()
         )
 
-        val valPaint = android.graphics.Paint().apply {
-            textSize = 9.5.sp.toPx()
-            textAlign = android.graphics.Paint.Align.CENTER
-            isAntiAlias = true
-            isFakeBoldText = true
-        }
-        val housePaint = android.graphics.Paint().apply {
-            textSize = 9.5.sp.toPx()
-            textAlign = android.graphics.Paint.Align.CENTER
-            isAntiAlias = true
-        }
+        valPaint.textSize = 9.5.sp.toPx()
+        housePaint.textSize = 9.5.sp.toPx()
 
         safeBindus.forEachIndexed { idx, value ->
             val house = idx + 1

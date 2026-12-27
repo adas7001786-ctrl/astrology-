@@ -99,6 +99,7 @@ import com.example.firebase.AiLifePredictionReport
 import com.example.firebase.GurujiLanguage
 import com.example.firebase.KundaliChart
 import com.example.ui.components.AshtakavargaChartCanvas
+import com.example.ui.components.NativeSegmentedPillBar
 import com.example.ui.components.NorthIndianKundaliCanvas
 import com.example.ui.components.ShadbalaPowerBars
 import com.example.ui.components.SouthIndianKundaliCanvas
@@ -306,45 +307,13 @@ fun KundaliScreen(
         }
 
         // Primary mode toggle: Birth Chart vs Transit (Gochar)
-        item {
-            Surface(
-                color = MidnightNavy,
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, AntiqueGold.copy(alpha = 0.45f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    listOf(0 to "Birth Chart", 1 to "Transit (Gochar)").forEach { (idx, label) ->
-                        val active = sectionMode == idx
-                        Surface(
-                            color = if (active) SaffronFlame else Color.Transparent,
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier
-                                .weight(1f)
-                                .minimumInteractiveComponentSize()
-                                .clickable { sectionMode = idx }
-                                .testTag("kundali_mode_$idx")
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp)
-                            ) {
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = if (active) Color.White else BrightGold,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+        item(key = "kundali_mode_toggle") {
+            NativeSegmentedPillBar(
+                options = listOf("Birth Chart", "Transit (Gochar)"),
+                selectedIndex = sectionMode,
+                onSelect = { sectionMode = it },
+                tagForOption = { idx, _ -> "kundali_mode_$idx" }
+            )
         }
 
         if (sectionMode == 1) {

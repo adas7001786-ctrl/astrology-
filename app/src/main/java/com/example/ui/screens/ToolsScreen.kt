@@ -1,8 +1,16 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -110,6 +118,7 @@ fun ToolsScreen(
     var selectedCategory by remember { mutableStateOf<ToolCategory?>(null) }
     var kpHoraryNumber by remember { mutableIntStateOf(108) }
     var kuaIsMale by remember { mutableStateOf(true) }
+    val haptic = LocalHapticFeedback.current
 
     val categoryCounts = remember {
         AstroToolsCatalog.ALL_TOOLS.groupingBy { it.category }.eachCount()
@@ -159,7 +168,7 @@ fun ToolsScreen(
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = { Text("Search 189 tools: KP 249, Yogini, BNN, Lo Shu, Choghadiya…", color = MistLavender) },
+                    placeholder = { Text("Search 189 tools: KP, Yogini, Lo Shu…", color = MistLavender) },
                     leadingIcon = { Icon(Icons.Outlined.Search, null, tint = AntiqueGold) },
                     trailingIcon = {
                         if (query.isNotEmpty()) {
@@ -210,14 +219,37 @@ fun ToolsScreen(
             }
         }
 
-        items(filteredTools, key = { it.id }) { tool ->
+        items(filteredTools, key = { it.id }, contentType = { "tool_card" }) { tool ->
+            val interactionSource = remember { MutableInteractionSource() }
+            val pressed by interactionSource.collectIsPressedAsState()
+            val scale by animateFloatAsState(
+                targetValue = if (pressed) 0.965f else 1f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                label = "toolCardScale"
+            )
             Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = TempleSlate.copy(alpha = 0.94f),
-                border = BorderStroke(1.dp, tool.category.accent.copy(alpha = 0.34f)),
+                shape = RoundedCornerShape(20.dp),
+                color = TempleSlate,
+                shadowElevation = if (pressed) 0.5.dp else 1.5.dp,
+                tonalElevation = 1.dp,
+                border = BorderStroke(0.75.dp, tool.category.accent.copy(alpha = 0.22f)),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onOpenTool(tool) }
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    }
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = androidx.compose.material3.ripple(color = tool.category.accent.copy(alpha = 0.2f)),
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onOpenTool(tool)
+                        }
+                    )
                     .testTag("tool_card_${tool.id}")
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
@@ -228,9 +260,9 @@ fun ToolsScreen(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(38.dp)
+                                .size(40.dp)
                                 .clip(CircleShape)
-                                .background(tool.category.accent.copy(alpha = 0.16f)),
+                                .background(tool.category.accent.copy(alpha = 0.12f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(tool.icon, null, tint = tool.category.accent, modifier = Modifier.size(20.dp))

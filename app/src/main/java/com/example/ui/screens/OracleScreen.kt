@@ -7,6 +7,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -80,6 +84,7 @@ import com.example.firebase.AiGemstoneReport
 import com.example.firebase.SavedReading
 import com.example.firebase.UserProfile
 import com.example.notifications.CosmicEventNotifier
+import com.example.ui.components.NativeSegmentedPillBar
 import com.example.ui.components.TarotCardBackImage
 import com.example.ui.components.VedicCard
 import com.example.ui.theme.AntiqueGold
@@ -124,30 +129,24 @@ fun OracleScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = contentPadding.calculateTopPadding())
+            .padding(top = contentPadding.calculateTopPadding() + 10.dp)
     ) {
-        TabRow(
-            selectedTabIndex = activeTab,
-            containerColor = MidnightNavy,
-            contentColor = AntiqueGold
-        ) {
-            tabs.forEachIndexed { idx, label ->
-                Tab(
-                    selected = activeTab == idx,
-                    onClick = { activeTab = idx },
-                    text = {
-                        Text(
-                            label,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (activeTab == idx) BrightGold else MistLavender
-                        )
-                    },
-                    modifier = Modifier.testTag("oracle_tab_${label.lowercase()}")
-                )
-            }
-        }
+        NativeSegmentedPillBar(
+            options = tabs,
+            selectedIndex = activeTab,
+            onSelect = { activeTab = it },
+            tagForOption = { _, label -> "oracle_tab_${label.lowercase()}" },
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+        )
 
-        AnimatedContent(targetState = activeTab, label = "oracleTab") { tab ->
+        AnimatedContent(
+            targetState = activeTab,
+            transitionSpec = {
+                (fadeIn(tween(180)) + scaleIn(tween(200), initialScale = 0.99f)) togetherWith
+                    fadeOut(tween(120))
+            },
+            label = "oracleTab"
+        ) { tab ->
             when (tab) {
                 0 -> TarotTab(
                     tarotAiState = tarotAiState,

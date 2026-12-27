@@ -8,11 +8,13 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,11 +52,15 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
@@ -94,10 +100,10 @@ enum class AppTab(
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector
 ) {
-    HOME("Cosmos", Icons.Filled.Home, Icons.Outlined.Home),
+    HOME("Home", Icons.Filled.Home, Icons.Outlined.Home),
     KUNDALI("Kundali", Icons.Filled.GridView, Icons.Outlined.GridView),
-    GURUJI("Guruji AI", Icons.Filled.Psychology, Icons.Outlined.Psychology),
-    TOOLS("189 Tools", Icons.Filled.AutoAwesome, Icons.Outlined.AutoAwesome),
+    GURUJI("Guruji", Icons.Filled.Psychology, Icons.Outlined.Psychology),
+    TOOLS("Tools", Icons.Filled.AutoAwesome, Icons.Outlined.AutoAwesome),
     ORACLE("Oracle", Icons.Filled.Style, Icons.Outlined.Style)
 }
 
@@ -234,9 +240,12 @@ private fun AuthenticatedMainApp(
     val charts = (chartsState as? DataStreamState.Ready)?.data.orEmpty()
     val chats = (chatsState as? DataStreamState.Ready)?.data.orEmpty()
     val readings = (readingsState as? DataStreamState.Ready)?.data.orEmpty()
-    val activeKundali = remember(charts, vm.activeChartId.collectAsStateWithLifecycle().value) {
+    val activeChartId by vm.activeChartId.collectAsStateWithLifecycle()
+    val activeKundali = remember(charts, activeChartId) {
         vm.activeKundali(charts)
     }
+    val haptic = LocalHapticFeedback.current
+    val tabStateHolder = rememberSaveableStateHolder()
 
     var currentTab by remember { mutableStateOf(AppTab.HOME) }
     var kundaliInitialSection by remember { mutableIntStateOf(0) }
@@ -263,22 +272,43 @@ private fun AuthenticatedMainApp(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
                 Column {
-                    HorizontalDivider(thickness = 1.dp, color = SubtleGoldBorder.copy(alpha = 0.72f))
+                    HorizontalDivider(
+                        thickness = 0.5.dp,
+                        color = SubtleGoldBorder.copy(alpha = 0.55f)
+                    )
                     NavigationBar(
-                        containerColor = MidnightNavy,
-                        tonalElevation = 0.dp,
+                        containerColor = MidnightNavy.copy(alpha = 0.98f),
+                        tonalElevation = 2.dp,
                         modifier = Modifier.navigationBarsPadding()
                     ) {
                         AppTab.entries.forEach { tab ->
                             val selected = currentTab == tab
+                            val iconScale by animateFloatAsState(
+                                targetValue = if (selected) 1.08f else 1f,
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                    stiffness = Spring.StiffnessMedium
+                                ),
+                                label = "navIcon_${tab.name}"
+                            )
                             NavigationBarItem(
                                 selected = selected,
-                                onClick = { currentTab = tab },
+                                onClick = {
+                                    if (currentTab != tab) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        currentTab = tab
+                                    }
+                                },
                                 icon = {
                                     Icon(
                                         imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
                                         contentDescription = tab.label,
-                                        modifier = Modifier.size(22.dp)
+                                        modifier = Modifier
+                                            .size(22.dp)
+                                            .graphicsLayer {
+                                                scaleX = iconScale
+                                                scaleY = iconScale
+                                            }
                                     )
                                 },
                                 label = {
@@ -290,9 +320,9 @@ private fun AuthenticatedMainApp(
                                     )
                                 },
                                 colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = Color.White,
-                                    selectedTextColor = AntiqueGold,
-                                    indicatorColor = AntiqueGold,
+                                    selectedIconColor = com.example.ui.theme.BrightGold,
+                                    selectedTextColor = com.example.ui.theme.BrightGold,
+                                    indicatorColor = AntiqueGold.copy(alpha = 0.16f),
                                     unselectedIconColor = MistLavender,
                                     unselectedTextColor = MistLavender
                                 )
@@ -305,11 +335,12 @@ private fun AuthenticatedMainApp(
             AnimatedContent(
                 targetState = currentTab,
                 transitionSpec = {
-                    (fadeIn(tween(260)) + slideInVertically(tween(260)) { it / 28 } + scaleIn(tween(260), initialScale = 0.985f)) togetherWith
-                        fadeOut(tween(180))
+                    (fadeIn(tween(180)) + scaleIn(tween(200), initialScale = 0.992f)) togetherWith
+                        fadeOut(tween(120))
                 },
                 label = "tabTransition"
             ) { tab ->
+                tabStateHolder.SaveableStateProvider(key = tab.name) {
                 when (tab) {
                     AppTab.HOME -> HomeScreen(
                         displayName = profile?.displayName ?: Firebase.auth.currentUser?.displayName ?: "Seeker",
@@ -448,6 +479,7 @@ private fun AuthenticatedMainApp(
                         },
                         contentPadding = innerPadding
                     )
+                }
                 }
             }
         }

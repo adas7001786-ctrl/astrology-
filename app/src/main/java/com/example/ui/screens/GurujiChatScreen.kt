@@ -48,6 +48,7 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -174,10 +175,11 @@ fun GurujiChatScreen(
             .padding(top = contentPadding.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding())
             .imePadding()
     ) {
-        // Header bar with Guruji portrait & active chart badge
+        // Sleek Native Top Bar with Guruji portrait & active chart badge
         Surface(
-            color = MidnightNavy.copy(alpha = 0.96f),
-            border = BorderStroke(0.5.dp, AntiqueGold.copy(alpha = 0.3f)),
+            color = MidnightNavy.copy(alpha = 0.98f),
+            tonalElevation = 2.dp,
+            shadowElevation = 1.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
@@ -185,13 +187,14 @@ fun GurujiChatScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    GurujiAvatar(size = 46.dp)
+                    GurujiAvatar(size = 44.dp)
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Acharya Vedant · Topic-Routed Guruji AI",
+                            text = "Acharya Vedant",
                             style = MaterialTheme.typography.titleMedium,
-                            color = BrightGold
+                            color = BrightGold,
+                            fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = "${activeKundali.chart.name} · ${activeKundali.lagnaName} Lagna · ${activeKundali.currentMahadasha.take(3)}/${activeKundali.currentAntardasha.take(3)}/${activeKundali.currentPratyantardasha.take(3)}",
@@ -234,12 +237,12 @@ fun GurujiChatScreen(
 
                 // Language + Mode Pills
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(GurujiLanguage.entries) { lang ->
+                    items(GurujiLanguage.entries, key = { "lang_${it.name}" }) { lang ->
                         val active = lang == language
                         Surface(
                             color = if (active) AntiqueGold else TempleSlate,
-                            shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, if (active) AntiqueGold else AntiqueGold.copy(alpha = 0.28f)),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(0.75.dp, if (active) AntiqueGold else AntiqueGold.copy(alpha = 0.22f)),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
                                 .clickable { onSelectLanguage(lang) }
@@ -250,11 +253,11 @@ fun GurujiChatScreen(
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (active) VoidIndigo else StarlightCream,
                                 fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp)
                             )
                         }
                     }
-                    items(GurujiMode.entries) { m ->
+                    items(GurujiMode.entries, key = { "mode_${it.name}" }) { m ->
                         val active = m == mode
                         Surface(
                             color = if (active) CelestialTeal else RoyalPlum.copy(alpha = 0.75f),

@@ -1,17 +1,18 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.draw.scale
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -122,17 +123,8 @@ fun HomeScreen(
     val selectedSign = AstroConstants.RASHIS[selectedSignIndex.coerceIn(0, 11)]
     val bannerPreview = if (LocalInspectionMode.current) painterResource(R.drawable.img_vedic_bright_banner) else null
     val navagrahaPreview = if (LocalInspectionMode.current) painterResource(R.drawable.img_navagraha_card_art) else null
-
-    val pulseInf = rememberInfiniteTransition(label = "homeGlow")
-    val artBreath by pulseInf.animateFloat(
-        initialValue = 0.96f,
-        targetValue = 1.04f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2600, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "artBreath"
-    )
+    val haptic = LocalHapticFeedback.current
+    val firstName = remember(displayName) { displayName.substringBefore(" ").ifBlank { "Seeker" } }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -144,15 +136,53 @@ fun HomeScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Bright Sunrise Vedic Cartoon Hero Banner
-        item {
+        // Native App Masthead Header (clean editorial rhythm, not a web banner page)
+        item(key = "masthead", contentType = "masthead") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = panchang.dateLabel.uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = AntiqueGold,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Namaste, $firstName",
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = StarlightCream,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Surface(
+                    color = RoyalPlum,
+                    shape = CircleShape,
+                    border = BorderStroke(1.dp, AntiqueGold.copy(alpha = 0.45f)),
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clickable {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onNavigateToGuruji()
+                        }
+                ) {
+                    GurujiAvatar(size = 44.dp)
+                }
+            }
+        }
+
+        // Bright Sunrise Vedic Hero Card
+        item(key = "hero", contentType = "hero") {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(16f / 8.8f)
+                    .aspectRatio(16f / 8.2f)
                     .clip(RoundedCornerShape(26.dp))
                     .background(RoyalPlum)
-                    .border(1.5.dp, AntiqueGold.copy(alpha = 0.72f), RoundedCornerShape(26.dp))
+                    .border(1.dp, AntiqueGold.copy(alpha = 0.42f), RoundedCornerShape(26.dp))
             ) {
                 AsyncImage(
                     model = R.drawable.img_vedic_bright_banner,
@@ -167,8 +197,8 @@ fun HomeScreen(
                         .fillMaxSize()
                         .background(
                             Brush.horizontalGradient(
-                                0.0f to HeroScrimDark.copy(alpha = 0.82f),
-                                0.56f to HeroScrimDark.copy(alpha = 0.42f),
+                                0.0f to HeroScrimDark.copy(alpha = 0.84f),
+                                0.60f to HeroScrimDark.copy(alpha = 0.44f),
                                 1.0f to Color.Transparent
                             )
                         )
@@ -177,44 +207,43 @@ fun HomeScreen(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .padding(horizontal = 20.dp, vertical = 16.dp)
-                        .fillMaxWidth(0.70f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                        .fillMaxWidth(0.72f),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
+                    MiniBadge("${panchang.nakshatraName} · ${panchang.tithiName}", Color(0xFFFFE598))
                     Text(
-                        text = panchang.dateLabel.uppercase(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFFFFE598)
-                    )
-                    Text(
-                        text = "Namaste, ${displayName.substringBefore(" ")}",
+                        text = "${activeKundali.lagnaName} Lagna",
                         style = MaterialTheme.typography.headlineMedium,
                         color = Color.White,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${activeKundali.lagnaName} Lagna · ${activeKundali.moonSignName} Moon · ${activeKundali.currentMahadasha} Dasha",
+                        text = "${activeKundali.moonSignName} Moon · ${activeKundali.currentMahadasha} Mahadasha",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xFFF2EEFF)
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Surface(
                         color = SaffronFlame,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(14.dp),
                         shadowElevation = 2.dp,
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
-                            .clickable(onClick = onNavigateToGuruji)
+                            .clickable {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onNavigateToGuruji()
+                            }
                             .testTag("hero_ask_guruji_btn")
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(Icons.Rounded.AutoAwesome, null, tint = Color.White, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                "Ask Guruji AI",
+                                "Ask Guruji",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold
@@ -226,15 +255,23 @@ fun HomeScreen(
         }
 
         // Quick Action Shortcuts
-        item {
+        item(key = "quick_actions", contentType = "quick_actions") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                QuickActionTile("Kundali", "D1–D60", Icons.Outlined.GridView, AntiqueGold, Modifier.weight(1f), onNavigateToKundali)
-                QuickActionTile("Guruji AI", "Topic AI", Icons.Outlined.AutoAwesome, SaffronFlame, Modifier.weight(1f), onNavigateToGuruji)
-                QuickActionTile("189 Tools", "Explore", Icons.Outlined.Explore, CelestialTeal, Modifier.weight(1f), onNavigateToTools)
-                QuickActionTile("Tarot", "Daily Pull", Icons.Outlined.Style, LotusRose, Modifier.weight(1f), onNavigateToTarot)
+                QuickActionTile("Kundali", "D1–D60", Icons.Outlined.GridView, AntiqueGold, Modifier.weight(1f)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onNavigateToKundali()
+                }
+                QuickActionTile("Guruji", "Live AI", Icons.Outlined.AutoAwesome, SaffronFlame, Modifier.weight(1f)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onNavigateToGuruji()
+                }
+                QuickActionTile("Tools", "189 Calc", Icons.Outlined.Explore, CelestialTeal, Modifier.weight(1f)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onNavigateToTools()
+                }
+                QuickActionTile("Tarot", "Daily", Icons.Outlined.Style, LotusRose, Modifier.weight(1f)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onNavigateToTarot()
+                }
             }
         }
 
@@ -313,10 +350,9 @@ fun HomeScreen(
                         error = navagrahaPreview,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
-                            .size(76.dp)
-                            .scale(artBreath)
+                            .size(72.dp)
                             .clip(RoundedCornerShape(18.dp))
-                            .border(1.5.dp, BrightGold, RoundedCornerShape(18.dp))
+                            .border(1.dp, AntiqueGold.copy(alpha = 0.55f), RoundedCornerShape(18.dp))
                     )
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -413,15 +449,18 @@ fun HomeScreen(
                     }
                 }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(AstroConstants.RASHIS) { sign ->
+                    items(AstroConstants.RASHIS, key = { it.index }, contentType = { "rashi_chip" }) { sign ->
                         val active = sign.index == selectedSignIndex
                         Surface(
                             shape = RoundedCornerShape(14.dp),
                             color = if (active) AntiqueGold else TempleSlate,
-                            border = BorderStroke(1.dp, if (active) BrightGold else AntiqueGold.copy(alpha = 0.25f)),
+                            border = BorderStroke(0.75.dp, if (active) BrightGold else AntiqueGold.copy(alpha = 0.22f)),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
-                                .clickable { onSelectSign(sign.index) }
+                                .clickable {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onSelectSign(sign.index)
+                                }
                                 .testTag("rashi_chip_${sign.english.lowercase()}")
                         ) {
                             Row(
@@ -595,12 +634,13 @@ fun HomeScreen(
                     }
                 }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(panchang.transitPlanets) { p ->
+                    items(panchang.transitPlanets, key = { it.name }, contentType = { "transit_card" }) { p ->
                         val meta = AstroConstants.GRAHAS[p.name]
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(18.dp),
                             color = TempleSlate,
-                            border = BorderStroke(1.dp, (meta?.color ?: AntiqueGold).copy(alpha = 0.45f)),
+                            shadowElevation = 1.dp,
+                            border = BorderStroke(0.75.dp, (meta?.color ?: AntiqueGold).copy(alpha = 0.28f)),
                             modifier = Modifier.width(126.dp)
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
@@ -647,7 +687,7 @@ fun HomeScreen(
                 color = BrightGold
             )
         }
-        items(upcomingEvents.take(6)) { ev ->
+        items(upcomingEvents.take(6), key = { it.id }, contentType = { "cosmic_event" }) { ev ->
             val accent = when (ev.category) {
                 "Retrograde" -> DoshaCoral
                 "Moon Phase" -> BrightGold
@@ -716,30 +756,47 @@ private fun QuickActionTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.94f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "quickActionScale_$title"
+    )
     Surface(
         modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .minimumInteractiveComponentSize()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
+            .clickable(
+                interactionSource = interactionSource,
+                indication = androidx.compose.material3.ripple(color = accent.copy(alpha = 0.22f)),
+                onClick = onClick
+            ),
+        shape = RoundedCornerShape(20.dp),
         color = TempleSlate,
-        shadowElevation = 2.dp,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.30f))
+        shadowElevation = if (pressed) 0.5.dp else 1.5.dp,
+        tonalElevation = 1.dp
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 13.dp, horizontal = 6.dp),
+            modifier = Modifier.padding(vertical = 14.dp, horizontal = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
                 modifier = Modifier
-                    .size(38.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(accent.copy(alpha = 0.14f))
-                    .border(0.8.dp, accent.copy(alpha = 0.25f), RoundedCornerShape(12.dp)),
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(accent.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(icon, null, tint = accent, modifier = Modifier.size(20.dp))
             }
-            Spacer(modifier = Modifier.height(7.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Text(title, style = MaterialTheme.typography.labelLarge, color = StarlightCream, fontWeight = FontWeight.Bold, maxLines = 1)
             Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MistLavender, maxLines = 1)
         }
