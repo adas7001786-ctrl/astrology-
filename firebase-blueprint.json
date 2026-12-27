@@ -1,0 +1,95 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User astrological profile and cosmic notification preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "email": { "type": "string", "description": "Optional user email address" },
+        "zodiacSign": { "type": "string", "description": "Primary Rashi or zodiac sign" },
+        "moonSign": { "type": "string", "description": "Optional Vedic Chandra Rashi" },
+        "activeChartId": { "type": "string", "description": "Optional active Kundali chart document ID" },
+        "dailyHoroscopeEnabled": { "type": "boolean", "description": "Daily horoscope alert toggle" },
+        "retrogradeAlertsEnabled": { "type": "boolean", "description": "Retrograde alert toggle" },
+        "moonPhaseAlertsEnabled": { "type": "boolean", "description": "Moon phase alert toggle" },
+        "transitAlertsEnabled": { "type": "boolean", "description": "Planetary transit alert toggle" },
+        "preferredHour": { "type": "integer", "description": "Preferred daily notification hour (0-23)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "zodiacSign", "dailyHoroscopeEnabled", "retrogradeAlertsEnabled", "moonPhaseAlertsEnabled", "transitAlertsEnabled", "preferredHour", "createdAt", "updatedAt"]
+    },
+    "KundaliChart": {
+      "title": "KundaliChart",
+      "description": "Saved Vedic birth chart profile with astronomical birth parameters",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "birthYear": { "type": "integer" },
+        "birthMonth": { "type": "integer" },
+        "birthDay": { "type": "integer" },
+        "birthHour": { "type": "integer" },
+        "birthMinute": { "type": "integer" },
+        "birthPlace": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "timezoneOffsetHours": { "type": "number" },
+        "gender": { "type": "string" },
+        "ayanamsha": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "birthYear", "birthMonth", "birthDay", "birthHour", "birthMinute", "birthPlace", "latitude", "longitude", "timezoneOffsetHours", "gender", "ayanamsha", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Single conversation turn with Guruji AI Astrologer",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "chartId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "text": { "type": "string" },
+        "topic": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "chartId", "role", "text", "createdAt"]
+    },
+    "SavedReading": {
+      "title": "SavedReading",
+      "description": "Saved tarot draw, gemstone advice, compatibility analysis, or horoscope reading",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "kind": { "type": "string", "enum": ["tarot", "gemstone", "compatibility", "horoscope", "tool"] },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "metaTag": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "kind", "title", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and cosmic notification preferences"
+    },
+    "/users/{userId}/charts/{chartId}": {
+      "schema": { "$ref": "#/entities/KundaliChart" },
+      "description": "User's saved Kundali birth charts"
+    },
+    "/users/{userId}/chats/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "User's Kundali AI Guruji chat history"
+    },
+    "/users/{userId}/readings/{readingId}": {
+      "schema": { "$ref": "#/entities/SavedReading" },
+      "description": "User's saved tarot, gemstone, horoscope, and compatibility readings"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">JyotishVeda</string>
+    <string name="tagline">Vedic Wisdom &amp; Cosmic Guidance</string>
+    <string name="nav_home">Cosmos</string>
+    <string name="nav_kundali">Kundali</string>
+    <string name="nav_guruji">Guruji AI</string>
+    <string name="nav_tools">54+ Tools</string>
+    <string name="nav_oracle">Oracle</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="auth_subtitle">Sync your birth charts, Guruji consultations, saved tarot draws, and cosmic transit alerts securely in the cloud.</string>
+    <string name="channel_cosmic_name">Cosmic Events &amp; Retrogrades</string>
+    <string name="channel_cosmic_desc">Daily horoscopes, moon phases, planetary ingresses, and retrograde alerts for all 12 Rashis.</string>
+</resources>

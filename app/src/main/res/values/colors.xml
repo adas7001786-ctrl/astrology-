@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="midnight_bg">#FF0B0920</color>
+    <color name="royal_indigo">#FF151133</color>
+    <color name="antique_gold">#FFF2C14E</color>
+    <color name="saffron_accent">#FFF27B35</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

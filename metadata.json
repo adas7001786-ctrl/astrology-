@@ -1,0 +1,6 @@
+{
+  "name": "JyotishVeda",
+  "description": "Advanced Vedic astrology companion with 54+ Jyotish tools, animated Kundali charts, daily horoscopes, moon phases, tarot, gemstone guidance, cosmic event alerts, and an AI astrologer chat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
