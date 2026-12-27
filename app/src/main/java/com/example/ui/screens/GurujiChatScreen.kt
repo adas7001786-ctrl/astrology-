@@ -48,7 +48,6 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -513,75 +512,84 @@ fun GurujiChatScreen(
             }
         }
 
-        // Input Composer with zero-permission Photo Picker
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MidnightNavy)
-                .padding(horizontal = 8.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
+        // Sleek Native Pill Input Composer with zero-permission Photo Picker
+        Surface(
+            color = MidnightNavy.copy(alpha = 0.98f),
+            tonalElevation = 2.dp,
+            shadowElevation = 2.dp,
+            modifier = Modifier.fillMaxWidth()
         ) {
-            IconButton(
-                onClick = {
-                    photoPicker.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                    )
-                },
-                enabled = !isBusy,
-                modifier = Modifier.testTag("attach_kundali_photo_button")
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.AddPhotoAlternate,
-                    contentDescription = "Attach Kundali or palm photo",
-                    tint = if (attachedBitmap != null) SaffronFlame else AntiqueGold
-                )
-            }
+                IconButton(
+                    onClick = {
+                        photoPicker.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    },
+                    enabled = !isBusy,
+                    modifier = Modifier.testTag("attach_kundali_photo_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.AddPhotoAlternate,
+                        contentDescription = "Attach Kundali or palm photo",
+                        tint = if (attachedBitmap != null) SaffronFlame else AntiqueGold
+                    )
+                }
 
-            OutlinedTextField(
-                value = inputText,
-                onValueChange = { inputText = it },
-                placeholder = {
-                    Text(
-                        text = if (attachedBitmap != null) "Ask about this photo…" else "Ask Guruji anything in any language…",
-                        color = MistLavender
-                    )
-                },
-                maxLines = 3,
-                shape = RoundedCornerShape(22.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = AntiqueGold,
-                    unfocusedBorderColor = AntiqueGold.copy(alpha = 0.3f),
-                    focusedContainerColor = TempleSlate,
-                    unfocusedContainerColor = TempleSlate,
-                    focusedTextColor = StarlightCream,
-                    unfocusedTextColor = StarlightCream
-                ),
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("guruji_question_input")
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(if (canSend) AntiqueGold else RoyalPlum)
-                    .clickable(enabled = canSend) {
-                        val q = inputText
-                        val bmp = attachedBitmap
-                        inputText = ""
-                        attachedBitmap = null
-                        onSendMessage(q, if (bmp != null) "Vision Reading" else "Consultation", bmp)
-                    }
-                    .testTag("guruji_send_button"),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.Send,
-                    contentDescription = "Send question to Guruji AI",
-                    tint = if (canSend) VoidIndigo else MistLavender,
-                    modifier = Modifier.size(22.dp)
+                OutlinedTextField(
+                    value = inputText,
+                    onValueChange = { inputText = it },
+                    placeholder = {
+                        Text(
+                            text = if (attachedBitmap != null) "Ask about this photo…" else "Ask Guruji anything…",
+                            color = MistLavender
+                        )
+                    },
+                    maxLines = 3,
+                    shape = RoundedCornerShape(28.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = AntiqueGold.copy(alpha = 0.85f),
+                        unfocusedBorderColor = AntiqueGold.copy(alpha = 0.20f),
+                        focusedContainerColor = VoidIndigo,
+                        unfocusedContainerColor = VoidIndigo,
+                        focusedTextColor = StarlightCream,
+                        unfocusedTextColor = StarlightCream
+                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("guruji_question_input")
                 )
+                Spacer(modifier = Modifier.width(8.dp))
+                Surface(
+                    shape = CircleShape,
+                    color = if (canSend) SaffronFlame else RoyalPlum,
+                    shadowElevation = if (canSend) 2.dp else 0.dp,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .clickable(enabled = canSend) {
+                            val q = inputText
+                            val bmp = attachedBitmap
+                            inputText = ""
+                            attachedBitmap = null
+                            onSendMessage(q, if (bmp != null) "Vision Reading" else "Consultation", bmp)
+                        }
+                        .testTag("guruji_send_button")
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.Send,
+                            contentDescription = "Send question to Guruji AI",
+                            tint = if (canSend) Color.White else MistLavender,
+                            modifier = Modifier.size(21.dp)
+                        )
+                    }
+                }
             }
         }
     }

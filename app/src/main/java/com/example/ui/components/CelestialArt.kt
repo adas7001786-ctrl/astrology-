@@ -125,6 +125,9 @@ fun StarfieldBackground(
             .fillMaxSize()
             .background(Color(0xFFFAF8FC))
             .drawWithCache {
+                if (size.width <= 0f || size.height <= 0f) {
+                    return@drawWithCache onDrawBehind {}
+                }
                 val bgBrush = Brush.verticalGradient(
                     colors = listOf(
                         Color(0xFFFFFFFF),
@@ -134,7 +137,7 @@ fun StarfieldBackground(
                     )
                 )
                 val goldCenter = Offset(size.width * 0.90f, size.height * 0.08f)
-                val goldRadius = size.width * 0.78f
+                val goldRadius = (size.width * 0.78f).coerceAtLeast(1f)
                 val goldBrush = Brush.radialGradient(
                     colors = listOf(
                         Color(0xFFFFD88A).copy(alpha = 0.22f),
@@ -145,14 +148,14 @@ fun StarfieldBackground(
                     radius = goldRadius
                 )
                 val aquaCenter = Offset(size.width * 0.06f, size.height * 0.48f)
-                val aquaRadius = size.width * 0.70f
+                val aquaRadius = (size.width * 0.70f).coerceAtLeast(1f)
                 val aquaBrush = Brush.radialGradient(
                     colors = listOf(Color(0xFF8BE2D6).copy(alpha = 0.14f), Color.Transparent),
                     center = aquaCenter,
                     radius = aquaRadius
                 )
                 val lotusCenter = Offset(size.width * 0.86f, size.height * 0.86f)
-                val lotusRadius = size.width * 0.64f
+                val lotusRadius = (size.width * 0.64f).coerceAtLeast(1f)
                 val lotusBrush = Brush.radialGradient(
                     colors = listOf(Color(0xFFFFBDD9).copy(alpha = 0.14f), Color.Transparent),
                     center = lotusCenter,
@@ -741,11 +744,13 @@ fun NorthIndianKundaliCanvas(
         val b = h - pad
         val iw = r - l
         val ih = b - t
+        if (iw <= 1f || ih <= 1f) return@Canvas
         val cx = (l + r) / 2f
         val cy = (t + b) / 2f
         val lineCol = AntiqueGold.copy(alpha = 0.86f)
 
         // Subtle warm golden center glow aura
+        val auraRadius = (iw * 0.48f).coerceAtLeast(1f)
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
@@ -753,9 +758,9 @@ fun NorthIndianKundaliCanvas(
                     Color.Transparent
                 ),
                 center = Offset(cx, cy),
-                radius = iw * 0.48f
+                radius = auraRadius
             ),
-            radius = iw * 0.48f,
+            radius = auraRadius,
             center = Offset(cx, cy)
         )
 

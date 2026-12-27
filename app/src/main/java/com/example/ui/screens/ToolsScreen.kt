@@ -27,8 +27,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -112,6 +114,7 @@ fun ToolsScreen(
     onCloseTool: () -> Unit,
     onRunAiReading: (String) -> Unit,
     onSaveReading: (String, String, String, String) -> Unit,
+    gridState: LazyGridState = rememberLazyGridState(),
     contentPadding: PaddingValues
 ) {
     var query by remember { mutableStateOf("") }
@@ -136,6 +139,7 @@ fun ToolsScreen(
     }
 
     LazyVerticalGrid(
+        state = gridState,
         columns = GridCells.Adaptive(minSize = 158.dp),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(

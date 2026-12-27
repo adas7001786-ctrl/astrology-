@@ -27,8 +27,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -117,6 +119,7 @@ fun HomeScreen(
     onNavigateToTarot: () -> Unit,
     onNavigateToTransitChart: () -> Unit = onNavigateToKundali,
     onAskGurujiWithSkill: (String, String) -> Unit = { _, _ -> onNavigateToGuruji() },
+    listState: LazyListState = rememberLazyListState(),
     contentPadding: PaddingValues
 ) {
     var showSkillsSheet by remember { mutableStateOf(false) }
@@ -127,6 +130,7 @@ fun HomeScreen(
     val firstName = remember(displayName) { displayName.substringBefore(" ").ifBlank { "Seeker" } }
 
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             top = contentPadding.calculateTopPadding() + 12.dp,
@@ -271,6 +275,48 @@ fun HomeScreen(
                 }
                 QuickActionTile("Tarot", "Daily", Icons.Outlined.Style, LotusRose, Modifier.weight(1f)) {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onNavigateToTarot()
+                }
+            }
+        }
+
+        // Scannable Live Panchang Pill Strip (flagship native status strip)
+        item(key = "panchang_strip", contentType = "panchang_strip") {
+            val pills = remember(panchang) {
+                listOf(
+                    Triple("TITHI", "${panchang.paksha} ${panchang.tithiName}", AntiqueGold),
+                    Triple("NAKSHATRA", panchang.nakshatraName, CelestialTeal),
+                    Triple("MOON", "${(panchang.moonIllumination * 100).roundToInt()}% · ${panchang.moonPhaseName}", LotusRose),
+                    Triple("RAHU KAAL", panchang.rahuKaal, DoshaCoral)
+                )
+            }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(pills, key = { it.first }, contentType = { "panchang_pill" }) { (label, value, accent) ->
+                    Surface(
+                        color = Color.White,
+                        shape = RoundedCornerShape(14.dp),
+                        tonalElevation = 1.dp,
+                        shadowElevation = 1.dp,
+                        border = BorderStroke(0.75.dp, accent.copy(alpha = 0.24f))
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(1.dp)
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = accent,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = value,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = StarlightCream,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
                 }
             }
         }

@@ -96,7 +96,7 @@ fun configureAppCheck(context: Context, intent: Intent?) {
         } else {
             installRecaptchaProvider(context)
         }
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
         Log.e(TAG, "Failed to initialize Firebase App Check", e)
     }
 }

@@ -8,14 +8,16 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -52,7 +54,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -245,7 +246,9 @@ private fun AuthenticatedMainApp(
         vm.activeKundali(charts)
     }
     val haptic = LocalHapticFeedback.current
-    val tabStateHolder = rememberSaveableStateHolder()
+    val homeListState = rememberLazyListState()
+    val kundaliListState = rememberLazyListState()
+    val toolsGridState = rememberLazyGridState()
 
     var currentTab by remember { mutableStateOf(AppTab.HOME) }
     var kundaliInitialSection by remember { mutableIntStateOf(0) }
@@ -332,15 +335,11 @@ private fun AuthenticatedMainApp(
                 }
             }
         ) { innerPadding ->
-            AnimatedContent(
+            Crossfade(
                 targetState = currentTab,
-                transitionSpec = {
-                    (fadeIn(tween(180)) + scaleIn(tween(200), initialScale = 0.992f)) togetherWith
-                        fadeOut(tween(120))
-                },
+                animationSpec = tween(170),
                 label = "tabTransition"
             ) { tab ->
-                tabStateHolder.SaveableStateProvider(key = tab.name) {
                 when (tab) {
                     AppTab.HOME -> HomeScreen(
                         displayName = profile?.displayName ?: Firebase.auth.currentUser?.displayName ?: "Seeker",
@@ -383,6 +382,7 @@ private fun AuthenticatedMainApp(
                             currentTab = AppTab.GURUJI
                             vm.sendGurujiQuestion(prompt, charts, chats, topic = topic)
                         },
+                        listState = homeListState,
                         contentPadding = innerPadding
                     )
 
@@ -424,6 +424,7 @@ private fun AuthenticatedMainApp(
                         },
                         onScheduleTransitIngressAlert = { vm.scheduleTransitIngressAlert(it) },
                         onSendTestTransitAlert = { vm.triggerSampleTransitAlert(it) },
+                        listState = kundaliListState,
                         contentPadding = innerPadding
                     )
 
@@ -456,6 +457,7 @@ private fun AuthenticatedMainApp(
                         onCloseTool = { vm.closeTool() },
                         onRunAiReading = { prompt -> vm.runToolAiReading(prompt, charts) },
                         onSaveReading = { k, t, s, m -> vm.saveReadingToJournal(k, t, s, m) },
+                        gridState = toolsGridState,
                         contentPadding = innerPadding
                     )
 
@@ -479,7 +481,6 @@ private fun AuthenticatedMainApp(
                         },
                         contentPadding = innerPadding
                     )
-                }
                 }
             }
         }
